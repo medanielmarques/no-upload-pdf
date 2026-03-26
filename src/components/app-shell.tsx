@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { MergeTool } from "@/features/merge/merge-tool"
+import { SplitTool } from "@/features/split/split-tool"
 import { createSelectedPdfFiles } from "@/lib/files"
 import { formatFileCount } from "@/lib/format"
 import type { PdfTool, SelectedPdfFile, StatusTone } from "@/types/pdf"
@@ -221,6 +222,14 @@ function AppShell() {
                   onMoveFile={(fileId, direction) =>
                     handleMoveFile("merge", fileId, direction)
                   }
+                />
+              ) : tool === "split" ? (
+                <SplitTool
+                  files={selectedFilesByTool.split}
+                  onFilesSelected={(nextFiles) =>
+                    handleFilesSelected("split", nextFiles)
+                  }
+                  onRemoveFile={(fileId) => handleRemoveFile("split", fileId)}
                 />
               ) : (
                 <ToolPanel
