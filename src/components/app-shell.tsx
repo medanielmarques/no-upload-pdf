@@ -7,6 +7,7 @@ import { ToolHeader } from "@/components/tool-header"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { MergeTool } from "@/features/merge/merge-tool"
 import { createSelectedPdfFiles } from "@/lib/files"
 import { formatFileCount } from "@/lib/format"
 import type { PdfTool, SelectedPdfFile, StatusTone } from "@/types/pdf"
@@ -210,14 +211,27 @@ function AppShell() {
 
           {TOOL_ORDER.map((tool) => (
             <TabsContent key={tool} value={tool}>
-              <ToolPanel
-                tool={tool}
-                files={selectedFilesByTool[tool]}
-                config={TOOL_CONFIG[tool]}
-                onFilesSelected={handleFilesSelected}
-                onRemoveFile={handleRemoveFile}
-                onMoveFile={handleMoveFile}
-              />
+              {tool === "merge" ? (
+                <MergeTool
+                  files={selectedFilesByTool.merge}
+                  onFilesSelected={(nextFiles) =>
+                    handleFilesSelected("merge", nextFiles)
+                  }
+                  onRemoveFile={(fileId) => handleRemoveFile("merge", fileId)}
+                  onMoveFile={(fileId, direction) =>
+                    handleMoveFile("merge", fileId, direction)
+                  }
+                />
+              ) : (
+                <ToolPanel
+                  tool={tool}
+                  files={selectedFilesByTool[tool]}
+                  config={TOOL_CONFIG[tool]}
+                  onFilesSelected={handleFilesSelected}
+                  onRemoveFile={handleRemoveFile}
+                  onMoveFile={handleMoveFile}
+                />
+              )}
             </TabsContent>
           ))}
         </Tabs>

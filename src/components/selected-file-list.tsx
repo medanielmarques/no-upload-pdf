@@ -28,6 +28,8 @@ type SelectedFileListProps = React.ComponentProps<typeof Card> & {
   description?: string
   emptyTitle?: string
   emptyDescription?: string
+  showOrder?: boolean
+  disableActions?: boolean
   onRemove?: (fileId: string) => void
   onMoveUp?: (fileId: string) => void
   onMoveDown?: (fileId: string) => void
@@ -40,6 +42,8 @@ function SelectedFileList({
   description = "Files stay local and can be reordered before processing.",
   emptyTitle = "No PDFs selected yet",
   emptyDescription = "Your selected files will appear here once you add them.",
+  showOrder = false,
+  disableActions = false,
   onRemove,
   onMoveUp,
   onMoveDown,
@@ -67,12 +71,16 @@ function SelectedFileList({
               const hasPageCount = typeof file.pageCount === "number"
               const statusVariant =
                 file.status === "error" ? "destructive" : "outline"
+              const isActionDisabled = disableActions
 
               return (
                 <li key={file.id}>
                   <div className="flex items-start justify-between gap-3 px-4 py-3">
                     <div className="min-w-0 space-y-2">
                       <div className="flex items-center gap-2">
+                        {showOrder ? (
+                          <Badge variant="outline">#{index + 1}</Badge>
+                        ) : null}
                         <FilePdf className="size-4 shrink-0 text-muted-foreground" />
                         <p className="truncate font-medium text-xs">
                           {file.name}
@@ -109,7 +117,7 @@ function SelectedFileList({
                           variant="outline"
                           size="icon-xs"
                           aria-label={`Move ${file.name} up`}
-                          disabled={!canMoveUp}
+                          disabled={!canMoveUp || isActionDisabled}
                           onClick={() => onMoveUp(file.id)}
                         >
                           <ArrowUp />
@@ -121,7 +129,7 @@ function SelectedFileList({
                           variant="outline"
                           size="icon-xs"
                           aria-label={`Move ${file.name} down`}
-                          disabled={!canMoveDown}
+                          disabled={!canMoveDown || isActionDisabled}
                           onClick={() => onMoveDown(file.id)}
                         >
                           <ArrowDown />
@@ -133,6 +141,7 @@ function SelectedFileList({
                           variant="ghost"
                           size="icon-xs"
                           aria-label={`Remove ${file.name}`}
+                          disabled={isActionDisabled}
                           onClick={() => onRemove(file.id)}
                         >
                           <X />
