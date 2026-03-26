@@ -1,3 +1,5 @@
+import { AppShell } from "@/components/app-shell"
+
 export function App() {
-  return <div>Hello World</div>
+  return <AppShell />
 }
