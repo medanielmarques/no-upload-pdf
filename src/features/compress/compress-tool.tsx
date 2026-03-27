@@ -3,16 +3,9 @@ import { useState } from "react"
 import { FileDropzone } from "@/components/file-dropzone"
 import { SelectedFileList } from "@/components/selected-file-list"
 import { StatusMessage } from "@/components/status-message"
-import { ToolHeader } from "@/components/tool-header"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { downloadBlob } from "@/lib/download"
 import { formatBytes } from "@/lib/format"
 import {
@@ -32,26 +25,20 @@ const COMPRESSION_LEVEL_OPTIONS: Record<
   CompressLevel,
   {
     description: string
-    helperText: string
     label: string
   }
 > = {
   low: {
     label: "Low",
-    description: "Lighter compression with better visual quality.",
-    helperText:
-      "Best when you want smaller reductions with less visible change.",
+    description: "Less reduction, better quality.",
   },
   medium: {
     label: "Medium",
-    description: "Balanced size reduction for most PDFs.",
-    helperText: "A good default for everyday browser-based compression.",
+    description: "Balanced reduction.",
   },
   high: {
     label: "High",
-    description: "Most aggressive compression and the smallest output.",
-    helperText:
-      "Best for tighter file sizes, with a higher chance of visible loss.",
+    description: "Smallest output, may affect quality.",
   },
 }
 
@@ -171,20 +158,9 @@ function CompressTool({
     <section className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.9fr)]">
       <Card className="border">
         <CardContent className="space-y-5 pt-4">
-          <ToolHeader
-            title="Compress one PDF with a local browser workflow"
-            description="Choose one PDF, keep it on your device, and rebuild a smaller download with simple compression presets."
-            badge="Single PDF"
-            action={
-              <Badge variant="outline">
-                {sourceFile ? formatBytes(sourceFile.size) : "1 PDF max"}
-              </Badge>
-            }
-          />
           <FileDropzone
             title="Choose a PDF to compress"
-            description="Pick one source document and run compression locally in the browser."
-            helperText="Only one PDF is needed here. Your file stays on this device from selection to download."
+            description="Drag and drop or browse to select a file."
             selectedFiles={sourceListFiles}
             allowMultiple={false}
             maxFiles={1}
@@ -193,15 +169,9 @@ function CompressTool({
           />
 
           <div className="space-y-4 border-t pt-5">
-            <div className="space-y-1">
-              <h3 className="font-medium text-xs uppercase tracking-wide">
-                Compression level
-              </h3>
-              <p className="text-muted-foreground text-xs/relaxed">
-                Pick how aggressive the local compression should be before you
-                process the file.
-              </p>
-            </div>
+            <h3 className="font-medium text-xs uppercase tracking-wide">
+              Compression level
+            </h3>
 
             <div className="grid gap-2 sm:grid-cols-3">
               {COMPRESSION_LEVEL_ORDER.map((level) => {
@@ -234,8 +204,8 @@ function CompressTool({
               }
               description={
                 sourceFile
-                  ? selectedLevelOption.helperText
-                  : "Select one PDF to enable local compression and size comparison."
+                  ? selectedLevelOption.description
+                  : "Select a PDF to enable compression."
               }
             />
 
@@ -258,10 +228,10 @@ function CompressTool({
       <div className="flex flex-col gap-6">
         <SelectedFileList
           files={sourceListFiles}
-          title="Compression source"
-          description="This source PDF stays local and is used to generate one compressed download."
-          emptyTitle="No source PDF selected"
-          emptyDescription="Choose one PDF to prepare the compression workflow."
+          title="Source"
+          description="File to be compressed."
+          emptyTitle="No file selected"
+          emptyDescription="Choose a PDF to get started."
           disableActions={isCompressing}
           onRemove={onRemoveFile}
         />
@@ -271,10 +241,6 @@ function CompressTool({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
                 <CardTitle>Compressed output</CardTitle>
-                <CardDescription>
-                  Run the selected source locally and download the processed PDF
-                  when it is ready.
-                </CardDescription>
               </div>
               <Badge variant="outline">{status.badgeLabel}</Badge>
             </div>
@@ -407,8 +373,7 @@ function getCompressToolStatus({
       badgeLabel: "Waiting on file",
       tone: "info",
       title: "Choose a source PDF",
-      description:
-        "Select one PDF to unlock local compression levels and the before/after size comparison.",
+      description: "Select a PDF to start compression.",
     }
   }
 
@@ -423,11 +388,11 @@ function getCompressToolStatus({
     return {
       badgeLabel: "Working",
       tone: "info",
-      title: "Compressing PDF locally",
+      title: "Compressing…",
       description:
         totalPageCount > 0
-          ? `Processed ${completedPageCount} of ${totalPageCount} pages so far. Keep this tab open until the new PDF is ready.`
-          : "Preparing the PDF for local compression. Keep this tab open until the new file is ready.",
+          ? `${completedPageCount} of ${totalPageCount} pages processed.`
+          : "Preparing compression…",
       isLoading: true,
       progress,
     }
@@ -448,18 +413,18 @@ function getCompressToolStatus({
         badgeLabel: "Ready to download",
         tone: "success",
         title: "Compressed PDF ready",
-        description: `Finished ${getCompressionLevelOption(currentCompressResult.compressionLevel).label.toLowerCase()} compression and reduced the file by ${formatSizeChange(currentCompressResult)}.`,
+        description: `Reduced by ${formatSizeChange(currentCompressResult)}.`,
       }
     }
 
     return {
       badgeLabel: "Check result",
       tone: "warning",
-      title: "Compression finished with limited savings",
+      title: "Limited savings",
       description:
         currentCompressResult.outputSize === currentCompressResult.inputSize
-          ? "The new PDF ended up the same size as the original. You can still download it or try another level."
-          : "The new PDF is larger than the original. You can still download it or try another compression level.",
+          ? "Output is the same size as the original. Try a different level."
+          : "Output is larger than the original. Try a different level.",
     }
   }
 
@@ -467,7 +432,7 @@ function getCompressToolStatus({
     badgeLabel: "Ready",
     tone: "success",
     title: "Ready to compress",
-    description: `${getCompressionLevelOption(compressLevel).label} compression is selected. Start the local processing step when you are ready.`,
+    description: `${getCompressionLevelOption(compressLevel).label} level selected.`,
   }
 }
 

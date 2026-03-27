@@ -40,14 +40,14 @@ function FileDropzone({
   className,
   title,
   description,
-  helperText = "Click to browse or drag and drop PDFs here.",
+  helperText,
   selectedFiles = [],
   allowMultiple = true,
   maxFiles,
   disabled = false,
   isLoading = false,
-  loadingTitle = "Preparing files",
-  loadingDescription = "Your PDF selection is being prepared locally.",
+  loadingTitle = "Preparing…",
+  loadingDescription = "Processing your selection.",
   error = null,
   onFilesSelected,
   ...props
@@ -62,7 +62,6 @@ function FileDropzone({
   const previewFiles = selectedFiles.slice(0, 3)
   const hiddenPreviewCount = selectedFiles.length - previewFiles.length
   const selectionLabel = allowMultiple ? "Select PDFs" : "Select a PDF"
-  const selectionModeLabel = allowMultiple ? "Multiple PDFs" : "Single PDF"
   const statusDescription = error ?? validationMessage
 
   function openFilePicker() {
@@ -175,18 +174,11 @@ function FileDropzone({
             <EmptyDescription>{description}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="max-w-2xl gap-3">
-            <div className="flex flex-wrap justify-center gap-2">
-              <Badge variant="outline">{selectionModeLabel}</Badge>
-              <Badge variant="outline">PDF only</Badge>
-              {typeof maxFiles === "number" ? (
-                <Badge variant="outline">
-                  Up to {maxFiles} file{maxFiles === 1 ? "" : "s"}
-                </Badge>
-              ) : null}
-            </div>
-            <p className="text-muted-foreground text-xs/relaxed">
-              {helperText}
-            </p>
+            {helperText ? (
+              <p className="text-muted-foreground text-xs/relaxed">
+                {helperText}
+              </p>
+            ) : null}
             <span
               className={cn(
                 buttonVariants({ size: "sm" }),

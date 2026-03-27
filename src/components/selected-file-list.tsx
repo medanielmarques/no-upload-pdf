@@ -39,9 +39,9 @@ function SelectedFileList({
   className,
   files,
   title = "Selected PDFs",
-  description = "Files stay local and can be reordered before processing.",
-  emptyTitle = "No PDFs selected yet",
-  emptyDescription = "Your selected files will appear here once you add them.",
+  description = "",
+  emptyTitle = "No files selected",
+  emptyDescription = "Add a PDF to get started.",
   showOrder = false,
   disableActions = false,
   onRemove,
@@ -57,7 +57,9 @@ function SelectedFileList({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <CardTitle>{title}</CardTitle>
-            <CardDescription>{description}</CardDescription>
+            {description ? (
+              <CardDescription>{description}</CardDescription>
+            ) : null}
           </div>
           <Badge variant="outline">{formatFileCount(files.length)}</Badge>
         </div>

@@ -3,16 +3,9 @@ import { useState } from "react"
 import { FileDropzone } from "@/components/file-dropzone"
 import { SelectedFileList } from "@/components/selected-file-list"
 import { StatusMessage } from "@/components/status-message"
-import { ToolHeader } from "@/components/tool-header"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { downloadBlob } from "@/lib/download"
 import { formatBytes, formatFileCount } from "@/lib/format"
 import {
@@ -139,18 +132,9 @@ function MergeTool({
     <section className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.9fr)]">
       <Card className="border">
         <CardContent className="space-y-5 pt-4">
-          <ToolHeader
-            title="Combine PDFs in a single local workflow"
-            description="Add multiple PDFs, arrange them in the final order, and merge them into one local download without uploading anything."
-            badge="Order matters"
-            action={
-              <Badge variant="outline">{formatFileCount(files.length)}</Badge>
-            }
-          />
           <FileDropzone
-            title="Drop PDFs for merge"
-            description="Select the PDFs you want to combine. You can keep adding more files as you build the final order."
-            helperText="PDF only. Drag files here or browse from your device. The merged file is created entirely in the browser."
+            title="Add PDFs to merge"
+            description="Drag and drop or browse to add files."
             selectedFiles={files}
             allowMultiple
             disabled={isMerging}
@@ -163,9 +147,9 @@ function MergeTool({
         <SelectedFileList
           files={files}
           title="Merge queue"
-          description="The final PDF follows this exact top-to-bottom order. Use the arrows to adjust the queue before processing."
-          emptyTitle="Build your merge queue"
-          emptyDescription="Add at least two PDFs to merge them into one local download."
+          description="Order determines the final document. Drag to rearrange."
+          emptyTitle="No files yet"
+          emptyDescription="Add at least two PDFs to start."
           showOrder
           disableActions={isMerging}
           onRemove={onRemoveFile}
@@ -178,9 +162,6 @@ function MergeTool({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
                 <CardTitle>Merged output</CardTitle>
-                <CardDescription>
-                  Run the ordered queue locally and download one combined PDF.
-                </CardDescription>
               </div>
               <Badge variant="outline">{status.badgeLabel}</Badge>
             </div>
@@ -306,8 +287,8 @@ function getMergeToolStatus({
     return {
       badgeLabel: "Working",
       tone: "info",
-      title: "Merging PDFs locally",
-      description: `Processed ${completedFileCount} of ${totalFileCount} PDFs. Keep this tab open until the combined file is ready.`,
+      title: "Merging…",
+      description: `${completedFileCount} of ${totalFileCount} PDFs processed.`,
       isLoading: true,
       progress,
     }
@@ -327,7 +308,7 @@ function getMergeToolStatus({
       badgeLabel: "Ready to download",
       tone: "success",
       title: "Merged PDF ready",
-      description: `Combined ${formatFileCount(mergeResult.inputFileCount)} into one PDF with ${formatPageCount(mergeResult.pageCount)}.`,
+      description: `${formatFileCount(mergeResult.inputFileCount)} combined — ${formatPageCount(mergeResult.pageCount)}.`,
     }
   }
 
@@ -335,9 +316,8 @@ function getMergeToolStatus({
     return {
       badgeLabel: "Waiting on files",
       tone: "info",
-      title: "Build your merge queue",
-      description:
-        "Add at least two PDFs. The queue order from top to bottom becomes the final document.",
+      title: "Add at least two PDFs",
+      description: "The queue order sets the final document order.",
     }
   }
 
@@ -346,8 +326,7 @@ function getMergeToolStatus({
       badgeLabel: "Waiting on files",
       tone: "warning",
       title: "Add one more PDF",
-      description:
-        "Merge needs at least two PDFs before the local processing step can start.",
+      description: "Merge requires at least two files.",
     }
   }
 
@@ -356,8 +335,7 @@ function getMergeToolStatus({
       badgeLabel: "Needs attention",
       tone: "warning",
       title: "Resolve file issues first",
-      description:
-        "Every PDF in the queue needs to be ready before the merge can run.",
+      description: "All files in the queue must be ready before merging.",
     }
   }
 
@@ -365,8 +343,7 @@ function getMergeToolStatus({
     badgeLabel: "Ready",
     tone: "success",
     title: "Ready to merge",
-    description:
-      "The queue is set. Merge will follow the exact top-to-bottom order shown above.",
+    description: "Files are in order. Click merge when ready.",
   }
 }
 

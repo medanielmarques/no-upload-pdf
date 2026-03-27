@@ -3,16 +3,9 @@ import { useEffect, useMemo, useState } from "react"
 import { FileDropzone } from "@/components/file-dropzone"
 import { SelectedFileList } from "@/components/selected-file-list"
 import { StatusMessage } from "@/components/status-message"
-import { ToolHeader } from "@/components/tool-header"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { downloadBlob } from "@/lib/download"
@@ -162,9 +155,6 @@ function SplitTool({ files, onFilesSelected, onRemoveFile }: SplitToolProps) {
     validationMessage: rangeValidationState.validationMessage,
   })
   const dropzoneDisabled = isReadingSource || isSplitting
-  const headerActionLabel = sourcePageCount
-    ? formatPageCount(sourcePageCount)
-    : "1 PDF max"
   const primaryActionLabel =
     splitMode === "all-pages" ? "Split every page" : "Split ranges"
 
@@ -272,16 +262,9 @@ function SplitTool({ files, onFilesSelected, onRemoveFile }: SplitToolProps) {
     <section className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.9fr)]">
       <Card className="border">
         <CardContent className="space-y-5 pt-4">
-          <ToolHeader
-            title="Split a PDF into page-by-page or custom range downloads"
-            description="Choose one PDF, keep it local, then create one download per page or per custom range directly in the browser."
-            badge="Single PDF"
-            action={<Badge variant="outline">{headerActionLabel}</Badge>}
-          />
           <FileDropzone
             title="Choose a PDF to split"
-            description="Pick one source document for page extraction, single-page splits, or custom range output."
-            helperText="Only one PDF is needed here. Everything stays in your browser from selection to download."
+            description="Drag and drop or browse to select a file."
             selectedFiles={sourceListFiles}
             allowMultiple={false}
             maxFiles={1}
@@ -290,15 +273,9 @@ function SplitTool({ files, onFilesSelected, onRemoveFile }: SplitToolProps) {
           />
           {hasSourceFile ? (
             <div className="space-y-4 border-t pt-5">
-              <div className="space-y-1">
-                <h3 className="font-medium text-xs uppercase tracking-wide">
-                  Split mode
-                </h3>
-                <p className="text-muted-foreground text-xs/relaxed">
-                  Choose whether to create one PDF per page or one PDF per
-                  custom range.
-                </p>
-              </div>
+              <h3 className="font-medium text-xs uppercase tracking-wide">
+                Split mode
+              </h3>
 
               <Tabs
                 value={splitMode}
@@ -321,11 +298,11 @@ function SplitTool({ files, onFilesSelected, onRemoveFile }: SplitToolProps) {
                 </TabsList>
                 <TabsContent value="all-pages">
                   <StatusMessage
-                    title="Create one PDF per page"
+                    title="One PDF per page"
                     description={
                       sourcePageCount
-                        ? `This will create ${sourcePageCount} download${sourcePageCount === 1 ? "" : "s"}, one for each page in the source document.`
-                        : "Page count is loading so the split output count can be prepared."
+                        ? `${sourcePageCount} output PDF${sourcePageCount === 1 ? "" : "s"}.`
+                        : "Loading page count…"
                     }
                     tone={sourcePageCount ? "success" : "info"}
                   />
@@ -363,9 +340,9 @@ function SplitTool({ files, onFilesSelected, onRemoveFile }: SplitToolProps) {
         <SelectedFileList
           files={sourceListFiles}
           title="Split source"
-          description="This source PDF stays local and is used to generate every split output."
-          emptyTitle="No source PDF selected"
-          emptyDescription="Choose one PDF to prepare the split workflow."
+          description="Source file for all split outputs."
+          emptyTitle="No file selected"
+          emptyDescription="Choose a PDF to get started."
           disableActions={dropzoneDisabled}
           onRemove={onRemoveFile}
         />
@@ -375,10 +352,6 @@ function SplitTool({ files, onFilesSelected, onRemoveFile }: SplitToolProps) {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
                 <CardTitle>Split output</CardTitle>
-                <CardDescription>
-                  Run the selected source locally and download each output PDF
-                  separately.
-                </CardDescription>
               </div>
               <Badge variant="outline">{status.badgeLabel}</Badge>
             </div>
@@ -510,9 +483,8 @@ function getRangeStatus({
   if (!sourcePageCount) {
     return {
       tone: "info" as const,
-      title: "Waiting for page count",
-      description:
-        "Page count is loading so range validation can match the selected document.",
+      title: "Loading page count…",
+      description: "Range validation will be available once the PDF is read.",
       validationMessage: null,
     }
   }
@@ -521,7 +493,7 @@ function getRangeStatus({
     return {
       tone: "info" as const,
       title: "Enter page ranges",
-      description: `Use formats like 1-3, 4-6, or 8. This source PDF has ${sourcePageCount} page${sourcePageCount === 1 ? "" : "s"}.`,
+      description: `e.g. 1-3, 4-6, 8 — source has ${sourcePageCount} page${sourcePageCount === 1 ? "" : "s"}.`,
       validationMessage: null,
     }
   }
@@ -546,7 +518,7 @@ function getRangeStatus({
   return {
     tone: "success" as const,
     title: "Ranges ready",
-    description: `This will create ${outputCount} PDF${outputCount === 1 ? "" : "s"} covering ${coveredPageCount} selected page${coveredPageCount === 1 ? "" : "s"}.`,
+    description: `${outputCount} PDF${outputCount === 1 ? "" : "s"}, ${coveredPageCount} page${coveredPageCount === 1 ? "" : "s"} selected.`,
     validationMessage: null,
   }
 }
@@ -620,8 +592,7 @@ function getSplitToolStatus({
       badgeLabel: "Waiting on file",
       tone: "info",
       title: "Choose a source PDF",
-      description:
-        "Select one PDF to unlock page-by-page and custom range splitting.",
+      description: "Select a PDF to start splitting.",
     }
   }
 
@@ -629,9 +600,8 @@ function getSplitToolStatus({
     return {
       badgeLabel: "Preparing",
       tone: "info",
-      title: "Reading source PDF",
-      description:
-        "Loading page details locally so the split controls can validate the document.",
+      title: "Reading PDF…",
+      description: "Loading page count.",
       isLoading: true,
     }
   }
@@ -656,8 +626,8 @@ function getSplitToolStatus({
     return {
       badgeLabel: "Working",
       tone: "info",
-      title: "Splitting PDF locally",
-      description: `Created ${completedOutputCount} of ${totalOutputCount} output PDF${totalOutputCount === 1 ? "" : "s"} so far.`,
+      title: "Splitting…",
+      description: `${completedOutputCount} of ${totalOutputCount} PDF${totalOutputCount === 1 ? "" : "s"} created.`,
       isLoading: true,
       progress,
     }
@@ -677,7 +647,7 @@ function getSplitToolStatus({
       badgeLabel: "Ready to download",
       tone: "success",
       title: "Split output ready",
-      description: `Created ${currentSplitResult.outputCount} PDF${currentSplitResult.outputCount === 1 ? "" : "s"} from a ${formatPageCount(currentSplitResult.sourcePageCount).toLowerCase()} source file.`,
+      description: `${currentSplitResult.outputCount} PDF${currentSplitResult.outputCount === 1 ? "" : "s"} from ${formatPageCount(currentSplitResult.sourcePageCount).toLowerCase()}.`,
     }
   }
 
@@ -686,9 +656,8 @@ function getSplitToolStatus({
       return {
         badgeLabel: "Waiting on ranges",
         tone: "info",
-        title: "Enter the pages to split",
-        description:
-          "Add page ranges like 1-3, 4-6, or 8 to create one PDF per range.",
+        title: "Enter page ranges",
+        description: "e.g. 1-3, 4-6, 8",
       }
     }
 
@@ -704,16 +673,16 @@ function getSplitToolStatus({
     return {
       badgeLabel: "Ready",
       tone: "success",
-      title: "Ready to split ranges",
-      description: `The selected ranges are valid for this ${formatPageCount(sourcePageCount ?? 0).toLowerCase()} document.`,
+      title: "Ready to split",
+      description: `Ranges valid for this ${formatPageCount(sourcePageCount ?? 0).toLowerCase()} document.`,
     }
   }
 
   return {
     badgeLabel: "Ready",
     tone: "success",
-    title: "Ready to split every page",
-    description: `This will create ${sourcePageCount ?? 0} output PDF${sourcePageCount === 1 ? "" : "s"}, one for each page in the source file.`,
+    title: "Ready to split",
+    description: `${sourcePageCount ?? 0} output PDF${sourcePageCount === 1 ? "" : "s"}, one per page.`,
   }
 }
 
