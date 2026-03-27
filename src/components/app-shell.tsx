@@ -1,7 +1,5 @@
 import { useState } from "react"
 
-import { StatusMessage } from "@/components/status-message"
-import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CompressTool } from "@/features/compress/compress-tool"
 import { MergeTool } from "@/features/merge/merge-tool"
@@ -92,27 +90,6 @@ function AppShell() {
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto flex min-h-screen max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
-        <header className="space-y-5 border-b pb-8">
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="outline">Local first</Badge>
-            <Badge variant="outline">No uploads</Badge>
-            <Badge variant="outline">React shell</Badge>
-          </div>
-          <div className="max-w-3xl space-y-3">
-            <h1 className="font-heading font-medium text-2xl sm:text-3xl">
-              No Upload PDF
-            </h1>
-            <p className="text-muted-foreground text-sm/relaxed">
-              Merge, split, and compress PDFs entirely in your browser. Files
-              stay on your device from selection to final download.
-            </p>
-          </div>
-          <StatusMessage
-            title="Private by default"
-            description="This shell keeps file selection and future processing local so the same UI can later move into Electron without introducing a backend."
-          />
-        </header>
-
         <Tabs defaultValue="merge" className="gap-6">
           <TabsList
             variant="line"
