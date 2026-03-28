@@ -5,7 +5,8 @@
 - **Package manager**: bun (use `bun add`, `bun run`, etc.)
 - **Stack**: React 19, Vite, Tailwind CSS
 - **Lint/format**: Biome (bun check:fix)
-- copy always in english
+- Copy always in english
+- For design, always refer to the design guide under: `docs/DESIGN_GUIDE.md`
 
 # Code Rules
 
