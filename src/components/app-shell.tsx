@@ -105,7 +105,7 @@ function AppShell() {
         <Tabs defaultValue="merge" className="gap-6">
           <TabsList
             variant="line"
-            className="w-full justify-start overflow-x-auto border-b pb-0"
+            className="w-full justify-start overflow-x-auto overflow-y-hidden border-b pb-0"
           >
             {TOOL_ORDER.map((tool) => (
               <TabsTrigger
