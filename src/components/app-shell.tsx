@@ -1,3 +1,4 @@
+import { FileX } from "@phosphor-icons/react"
 import { useState } from "react"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -88,18 +89,29 @@ function AppShell() {
   }
 
   return (
-    <main className="min-h-screen bg-background">
-      <div className="mx-auto flex min-h-screen max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background">
+      <header className="border-border/60 border-b bg-background/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-6">
+          <div className="flex size-7 items-center justify-center rounded-lg bg-foreground text-background">
+            <FileX size={15} weight="bold" />
+          </div>
+          <span className="font-semibold text-[15px] tracking-tight">
+            NoUploadPDF
+          </span>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl px-6 py-8">
         <Tabs defaultValue="merge" className="gap-6">
           <TabsList
             variant="line"
-            className="w-full justify-start overflow-x-auto border-b pb-1"
+            className="w-full justify-start overflow-x-auto border-b pb-0"
           >
             {TOOL_ORDER.map((tool) => (
               <TabsTrigger
                 key={tool}
                 value={tool}
-                className="min-w-fit flex-none px-3"
+                className="min-w-fit flex-none px-4 font-medium text-sm"
               >
                 {TOOL_LABELS[tool]}
               </TabsTrigger>
@@ -141,8 +153,8 @@ function AppShell() {
             </TabsContent>
           ))}
         </Tabs>
-      </div>
-    </main>
+      </main>
+    </div>
   )
 }
 

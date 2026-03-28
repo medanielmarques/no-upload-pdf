@@ -1,3 +1,4 @@
+import { Scissors } from "@phosphor-icons/react"
 import { useEffect, useMemo, useState } from "react"
 
 import { FileDropzone } from "@/components/file-dropzone"
@@ -5,7 +6,6 @@ import { SelectedFileList } from "@/components/selected-file-list"
 import { StatusMessage } from "@/components/status-message"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { downloadBlob } from "@/lib/download"
@@ -260,8 +260,8 @@ function SplitTool({ files, onFilesSelected, onRemoveFile }: SplitToolProps) {
 
   return (
     <section className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.9fr)]">
-      <Card className="border">
-        <CardContent className="space-y-5 pt-4">
+      <div className="space-y-6">
+        <div className="rounded-xl border border-border bg-white p-6">
           <FileDropzone
             title="Choose a PDF to split"
             description="Drag and drop or browse to select a file."
@@ -271,70 +271,72 @@ function SplitTool({ files, onFilesSelected, onRemoveFile }: SplitToolProps) {
             disabled={dropzoneDisabled}
             onFilesSelected={onFilesSelected}
           />
-          {hasSourceFile ? (
-            <div className="space-y-4 border-t pt-5">
-              <h3 className="font-medium text-xs uppercase tracking-wide">
-                Split mode
-              </h3>
+        </div>
 
-              <Tabs
-                value={splitMode}
-                onValueChange={handleSplitModeChange}
-                className="gap-4"
-              >
-                <TabsList
-                  variant="line"
-                  className="w-full justify-start border-b"
-                >
-                  <TabsTrigger
-                    value="all-pages"
-                    className="min-w-fit flex-none"
-                  >
-                    Every page
-                  </TabsTrigger>
-                  <TabsTrigger value="ranges" className="min-w-fit flex-none">
-                    Custom ranges
-                  </TabsTrigger>
-                </TabsList>
-                <TabsContent value="all-pages">
-                  <StatusMessage
-                    title="One PDF per page"
-                    description={
-                      sourcePageCount
-                        ? `${sourcePageCount} output PDF${sourcePageCount === 1 ? "" : "s"}.`
-                        : "Loading page count…"
-                    }
-                    tone={sourcePageCount ? "success" : "info"}
-                  />
-                </TabsContent>
-                <TabsContent value="ranges" className="space-y-4">
-                  <div className="space-y-2">
-                    <label
-                      htmlFor="page-ranges"
-                      className="font-medium text-xs uppercase tracking-wide"
-                    >
-                      Page ranges
-                    </label>
-                    <Input
-                      id="page-ranges"
-                      value={rangeInput}
-                      disabled={dropzoneDisabled || !sourcePageCount}
-                      aria-invalid={Boolean(rangeStatus.validationMessage)}
-                      placeholder="Examples: 1-3, 4-6, 8"
-                      onChange={(event) => setRangeInput(event.target.value)}
-                    />
-                  </div>
-                  <StatusMessage
-                    tone={rangeStatus.tone}
-                    title={rangeStatus.title}
-                    description={rangeStatus.description}
-                  />
-                </TabsContent>
-              </Tabs>
+        {hasSourceFile ? (
+          <div className="space-y-4 rounded-xl border border-border bg-white p-6">
+            <div>
+              <p className="mb-1 font-mono text-[10px] text-accent uppercase tracking-widest">
+                Settings
+              </p>
+              <p className="font-semibold text-[15px]">Split mode</p>
             </div>
-          ) : null}
-        </CardContent>
-      </Card>
+
+            <Tabs
+              value={splitMode}
+              onValueChange={handleSplitModeChange}
+              className="gap-4"
+            >
+              <TabsList
+                variant="line"
+                className="w-full justify-start border-b pb-0"
+              >
+                <TabsTrigger value="all-pages" className="min-w-fit flex-none">
+                  Every page
+                </TabsTrigger>
+                <TabsTrigger value="ranges" className="min-w-fit flex-none">
+                  Custom ranges
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="all-pages">
+                <StatusMessage
+                  title="One PDF per page"
+                  description={
+                    sourcePageCount
+                      ? `${sourcePageCount} output PDF${sourcePageCount === 1 ? "" : "s"}.`
+                      : "Loading page count…"
+                  }
+                  tone={sourcePageCount ? "success" : "info"}
+                />
+              </TabsContent>
+              <TabsContent value="ranges" className="space-y-4">
+                <div className="space-y-2">
+                  <label
+                    htmlFor="page-ranges"
+                    className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest"
+                  >
+                    Page ranges
+                  </label>
+                  <Input
+                    id="page-ranges"
+                    value={rangeInput}
+                    disabled={dropzoneDisabled || !sourcePageCount}
+                    aria-invalid={Boolean(rangeStatus.validationMessage)}
+                    placeholder="Examples: 1-3, 4-6, 8"
+                    className="h-9 rounded-lg border-border bg-white font-mono text-sm placeholder:font-sans placeholder:text-muted-foreground"
+                    onChange={(event) => setRangeInput(event.target.value)}
+                  />
+                </div>
+                <StatusMessage
+                  tone={rangeStatus.tone}
+                  title={rangeStatus.title}
+                  description={rangeStatus.description}
+                />
+              </TabsContent>
+            </Tabs>
+          </div>
+        ) : null}
+      </div>
 
       <div className="flex flex-col gap-6">
         <SelectedFileList
@@ -347,16 +349,22 @@ function SplitTool({ files, onFilesSelected, onRemoveFile }: SplitToolProps) {
           onRemove={onRemoveFile}
         />
 
-        <Card className="border">
-          <CardHeader className="gap-3 border-b">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                <CardTitle>Split output</CardTitle>
+        <div className="rounded-xl border border-border bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-border border-b px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-7 items-center justify-center rounded-lg bg-accent/8">
+                <Scissors size={14} weight="duotone" className="text-accent" />
               </div>
-              <Badge variant="outline">{status.badgeLabel}</Badge>
+              <p className="font-semibold text-[15px]">Split output</p>
             </div>
-          </CardHeader>
-          <CardContent className="space-y-4 pt-4">
+            <Badge
+              variant="outline"
+              className="font-mono text-[10px] text-muted-foreground"
+            >
+              {status.badgeLabel}
+            </Badge>
+          </div>
+          <div className="space-y-4 p-4">
             <StatusMessage
               tone={status.tone}
               title={status.title}
@@ -382,19 +390,19 @@ function SplitTool({ files, onFilesSelected, onRemoveFile }: SplitToolProps) {
                   />
                 </div>
 
-                <div className="space-y-1 border bg-muted/20 px-3 py-2">
-                  <p className="text-[11px] text-muted-foreground uppercase tracking-wide">
+                <div className="rounded-lg border border-border bg-muted/30 px-3 py-2.5">
+                  <p className="mb-1 font-mono text-[10px] text-muted-foreground uppercase tracking-widest">
                     Source file
                   </p>
                   <p
-                    className="truncate font-medium text-xs"
+                    className="truncate font-medium font-mono text-[12px]"
                     title={currentSplitResult.sourceFileName}
                   >
                     {currentSplitResult.sourceFileName}
                   </p>
                 </div>
 
-                <div className="max-h-[420px] overflow-y-auto border">
+                <div className="max-h-[420px] overflow-y-auto rounded-xl border border-border">
                   <ul>
                     {currentSplitResult.outputs.map((output) => (
                       <SplitOutputRow
@@ -426,8 +434,8 @@ function SplitTool({ files, onFilesSelected, onRemoveFile }: SplitToolProps) {
                 {primaryActionLabel}
               </Button>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -435,11 +443,11 @@ function SplitTool({ files, onFilesSelected, onRemoveFile }: SplitToolProps) {
 
 function SplitSummaryMetric({ label, value }: SplitSummaryMetricProps) {
   return (
-    <div className="space-y-1 border bg-muted/20 px-3 py-2">
-      <p className="text-[11px] text-muted-foreground uppercase tracking-wide">
+    <div className="rounded-lg border border-border bg-muted/30 px-3 py-2.5">
+      <p className="mb-1 font-mono text-[10px] text-muted-foreground uppercase tracking-widest">
         {label}
       </p>
-      <p className="truncate font-medium text-xs" title={value}>
+      <p className="truncate font-medium font-mono text-[13px]" title={value}>
         {value}
       </p>
     </div>
@@ -448,22 +456,31 @@ function SplitSummaryMetric({ label, value }: SplitSummaryMetricProps) {
 
 function SplitOutputRow({ output, onDownload }: SplitOutputRowProps) {
   return (
-    <li className="flex items-center justify-between gap-3 border-b px-4 py-3 last:border-b-0">
-      <div className="min-w-0 space-y-2">
+    <li className="flex items-center justify-between gap-3 border-border border-b px-4 py-3 last:border-b-0">
+      <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="font-medium text-xs">{output.label}</p>
-          <Badge variant="outline">{formatPageCount(output.pageCount)}</Badge>
-          <Badge variant="outline">{formatBytes(output.size)}</Badge>
+          <p className="font-medium text-sm">{output.label}</p>
+          <span className="font-mono text-[10px] text-muted-foreground">
+            {formatPageCount(output.pageCount)}
+          </span>
+          <span className="font-mono text-[10px] text-muted-foreground">
+            {formatBytes(output.size)}
+          </span>
         </div>
         <p
-          className="truncate text-muted-foreground text-xs"
+          className="truncate font-mono text-[11px] text-muted-foreground"
           title={output.fileName}
         >
           {output.fileName}
         </p>
       </div>
-      <Button type="button" size="sm" onClick={() => onDownload(output)}>
-        Download PDF
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        onClick={() => onDownload(output)}
+      >
+        Download
       </Button>
     </li>
   )

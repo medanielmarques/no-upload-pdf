@@ -1,3 +1,4 @@
+import { GitMerge } from "@phosphor-icons/react"
 import { useState } from "react"
 
 import { FileDropzone } from "@/components/file-dropzone"
@@ -5,7 +6,6 @@ import { SelectedFileList } from "@/components/selected-file-list"
 import { StatusMessage } from "@/components/status-message"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { downloadBlob } from "@/lib/download"
 import { formatBytes, formatFileCount } from "@/lib/format"
 import {
@@ -130,24 +130,22 @@ function MergeTool({
 
   return (
     <section className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.9fr)]">
-      <Card className="border">
-        <CardContent className="space-y-5 pt-4">
-          <FileDropzone
-            title="Add PDFs to merge"
-            description="Drag and drop or browse to add files."
-            selectedFiles={files}
-            allowMultiple
-            disabled={isMerging}
-            onFilesSelected={onFilesSelected}
-          />
-        </CardContent>
-      </Card>
+      <div className="rounded-xl border border-border bg-white p-6">
+        <FileDropzone
+          title="Add PDFs to merge"
+          description="Drag and drop or browse to add files."
+          selectedFiles={files}
+          allowMultiple
+          disabled={isMerging}
+          onFilesSelected={onFilesSelected}
+        />
+      </div>
 
       <div className="flex flex-col gap-6">
         <SelectedFileList
           files={files}
           title="Merge queue"
-          description="Order determines the final document. Drag to rearrange."
+          description="Order determines the final document."
           emptyTitle="No files yet"
           emptyDescription="Add at least two PDFs to start."
           showOrder
@@ -157,16 +155,22 @@ function MergeTool({
           onMoveDown={(fileId) => onMoveFile(fileId, "down")}
         />
 
-        <Card className="border">
-          <CardHeader className="gap-3 border-b">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                <CardTitle>Merged output</CardTitle>
+        <div className="rounded-xl border border-border bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-border border-b px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-7 items-center justify-center rounded-lg bg-accent/8">
+                <GitMerge size={14} weight="duotone" className="text-accent" />
               </div>
-              <Badge variant="outline">{status.badgeLabel}</Badge>
+              <p className="font-semibold text-[15px]">Merged output</p>
             </div>
-          </CardHeader>
-          <CardContent className="space-y-4 pt-4">
+            <Badge
+              variant="outline"
+              className="font-mono text-[10px] text-muted-foreground"
+            >
+              {status.badgeLabel}
+            </Badge>
+          </div>
+          <div className="space-y-4 p-4">
             <StatusMessage
               tone={status.tone}
               title={status.title}
@@ -192,12 +196,12 @@ function MergeTool({
                   />
                 </div>
 
-                <div className="space-y-1 border bg-muted/20 px-3 py-2">
-                  <p className="text-[11px] text-muted-foreground uppercase tracking-wide">
+                <div className="rounded-lg border border-border bg-muted/30 px-3 py-2.5">
+                  <p className="mb-1 font-mono text-[10px] text-muted-foreground uppercase tracking-widest">
                     File name
                   </p>
                   <p
-                    className="truncate font-medium text-xs"
+                    className="truncate font-medium font-mono text-[12px]"
                     title={currentMergeResult.fileName}
                   >
                     {currentMergeResult.fileName}
@@ -208,6 +212,7 @@ function MergeTool({
                   <Button
                     type="button"
                     size="sm"
+                    className="bg-accent text-accent-foreground shadow-[0_1px_3px_rgba(232,97,60,0.3)] hover:bg-accent/90"
                     onClick={handleDownloadMergedPdf}
                   >
                     Download merged PDF
@@ -233,8 +238,8 @@ function MergeTool({
                 Merge PDFs
               </Button>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -242,11 +247,11 @@ function MergeTool({
 
 function MergeSummaryMetric({ label, value }: MergeSummaryMetricProps) {
   return (
-    <div className="space-y-1 border bg-muted/20 px-3 py-2">
-      <p className="text-[11px] text-muted-foreground uppercase tracking-wide">
+    <div className="rounded-lg border border-border bg-muted/30 px-3 py-2.5">
+      <p className="mb-1 font-mono text-[10px] text-muted-foreground uppercase tracking-widest">
         {label}
       </p>
-      <p className="truncate font-medium text-xs" title={value}>
+      <p className="truncate font-medium font-mono text-[13px]" title={value}>
         {value}
       </p>
     </div>

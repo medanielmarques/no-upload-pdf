@@ -3,15 +3,7 @@ import { type KeyboardEvent, useId, useRef, useState } from "react"
 
 import { StatusMessage } from "@/components/status-message"
 import { Badge } from "@/components/ui/badge"
-import { buttonVariants } from "@/components/ui/button"
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
+import { Button } from "@/components/ui/button"
 import {
   PDF_ACCEPT,
   summarizePdfValidationErrors,
@@ -123,10 +115,11 @@ function FileDropzone({
         aria-disabled={disabled}
         aria-labelledby={`${inputId}-title`}
         className={cn(
-          "rounded-none border border-dashed transition-colors",
+          "rounded-2xl border-2 border-border border-dashed bg-white p-10 text-center transition-colors",
           disabled && "cursor-not-allowed opacity-60",
-          !disabled && "cursor-pointer",
-          isDragging && "border-primary bg-muted/40",
+          !disabled &&
+            "cursor-pointer hover:border-accent/40 hover:bg-accent/[0.03]",
+          isDragging && "border-accent/60 bg-accent/5",
         )}
         onClick={openFilePicker}
         onKeyDown={handleKeyDown}
@@ -155,62 +148,72 @@ function FileDropzone({
           }
         }}
       >
-        <Empty className="border-0 px-4 py-8 sm:px-6">
-          <EmptyHeader className="gap-3">
-            <EmptyMedia
-              variant="icon"
+        <div className="flex flex-col items-center gap-4">
+          <div
+            className={cn(
+              "flex size-12 items-center justify-center rounded-xl bg-accent/8 transition-colors",
+              isDragging && "bg-accent/15",
+            )}
+          >
+            <UploadSimple
+              size={24}
+              weight="duotone"
               className={cn(
-                isDragging && "bg-primary text-primary-foreground",
-                isLoading && "bg-muted text-foreground",
+                "text-accent transition-transform",
+                isLoading && "animate-pulse",
+                isDragging && "scale-110",
               )}
+            />
+          </div>
+          <div className="space-y-1">
+            <p
+              id={`${inputId}-title`}
+              className="font-semibold text-[15px] tracking-tight"
             >
-              {isLoading ? (
-                <UploadSimple className="animate-pulse" />
-              ) : (
-                <UploadSimple />
-              )}
-            </EmptyMedia>
-            <EmptyTitle id={`${inputId}-title`}>{title}</EmptyTitle>
-            <EmptyDescription>{description}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent className="max-w-2xl gap-3">
+              {title}
+            </p>
+            <p className="text-muted-foreground text-sm">{description}</p>
             {helperText ? (
-              <p className="text-muted-foreground text-xs/relaxed">
-                {helperText}
-              </p>
+              <p className="text-muted-foreground/70 text-xs">{helperText}</p>
             ) : null}
-            <span
-              className={cn(
-                buttonVariants({ size: "sm" }),
-                "pointer-events-none",
-              )}
-            >
-              {selectionLabel}
-            </span>
-            {hasSelectedFiles ? (
-              <div className="flex flex-wrap justify-center gap-2">
-                {previewFiles.map((file) => (
-                  <div
-                    key={file.id}
-                    className="flex items-center gap-2 border bg-card px-2 py-1 text-xs"
-                  >
-                    <FilePdf className="size-3.5 shrink-0 text-muted-foreground" />
-                    <span className="max-w-40 truncate">{file.name}</span>
-                    <span className="text-muted-foreground">
-                      {formatBytes(file.size)}
-                    </span>
-                  </div>
-                ))}
-                {hiddenPreviewCount > 0 ? (
-                  <Badge variant="outline">
-                    +{hiddenPreviewCount} more file
-                    {hiddenPreviewCount === 1 ? "" : "s"}
-                  </Badge>
-                ) : null}
-              </div>
-            ) : null}
-          </EmptyContent>
-        </Empty>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="pointer-events-none"
+            tabIndex={-1}
+          >
+            {selectionLabel}
+          </Button>
+          {hasSelectedFiles ? (
+            <div className="flex flex-wrap justify-center gap-2">
+              {previewFiles.map((file) => (
+                <div
+                  key={file.id}
+                  className="flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-2.5 py-1.5"
+                >
+                  <FilePdf size={13} className="shrink-0 text-accent" />
+                  <span className="max-w-40 truncate font-mono text-[11px]">
+                    {file.name}
+                  </span>
+                  <span className="font-mono text-[10px] text-muted-foreground">
+                    {formatBytes(file.size)}
+                  </span>
+                </div>
+              ))}
+              {hiddenPreviewCount > 0 ? (
+                <Badge
+                  variant="outline"
+                  className="border-border font-mono text-[10px]"
+                >
+                  +{hiddenPreviewCount} more file
+                  {hiddenPreviewCount === 1 ? "" : "s"}
+                </Badge>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </div>
       {isLoading ? (
         <StatusMessage

@@ -1,3 +1,4 @@
+import { ArrowsIn } from "@phosphor-icons/react"
 import { useState } from "react"
 
 import { FileDropzone } from "@/components/file-dropzone"
@@ -5,7 +6,6 @@ import { SelectedFileList } from "@/components/selected-file-list"
 import { StatusMessage } from "@/components/status-message"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { downloadBlob } from "@/lib/download"
 import { formatBytes } from "@/lib/format"
 import {
@@ -156,8 +156,8 @@ function CompressTool({
 
   return (
     <section className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.9fr)]">
-      <Card className="border">
-        <CardContent className="space-y-5 pt-4">
+      <div className="space-y-6">
+        <div className="rounded-xl border border-border bg-white p-6">
           <FileDropzone
             title="Choose a PDF to compress"
             description="Drag and drop or browse to select a file."
@@ -167,63 +167,73 @@ function CompressTool({
             disabled={isCompressing}
             onFilesSelected={onFilesSelected}
           />
+        </div>
 
-          <div className="space-y-4 border-t pt-5">
-            <h3 className="font-medium text-xs uppercase tracking-wide">
-              Compression level
-            </h3>
-
-            <div className="grid gap-2 sm:grid-cols-3">
-              {COMPRESSION_LEVEL_ORDER.map((level) => {
-                const option = COMPRESSION_LEVEL_OPTIONS[level]
-
-                return (
-                  <Button
-                    key={level}
-                    type="button"
-                    variant={compressionLevel === level ? "default" : "outline"}
-                    disabled={isCompressing}
-                    className="h-auto flex-col items-start gap-1 px-3 py-3 text-left"
-                    onClick={() => setCompressionLevel(level)}
-                  >
-                    <span>{option.label}</span>
-                    <span className="whitespace-normal font-normal text-[11px] opacity-80">
-                      {option.description}
-                    </span>
-                  </Button>
-                )
-              })}
-            </div>
-
-            <StatusMessage
-              tone={sourceFile ? "info" : "warning"}
-              title={
-                sourceFile
-                  ? `${selectedLevelOption.label} compression selected`
-                  : "Choose a PDF first"
-              }
-              description={
-                sourceFile
-                  ? selectedLevelOption.description
-                  : "Select a PDF to enable compression."
-              }
-            />
-
-            {sourceFile ? (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <CompressSummaryMetric
-                  label="Original size"
-                  value={formatBytes(sourceFile.size)}
-                />
-                <CompressSummaryMetric
-                  label="Selected level"
-                  value={selectedLevelOption.label}
-                />
-              </div>
-            ) : null}
+        <div className="space-y-4 rounded-xl border border-border bg-white p-6">
+          <div>
+            <p className="mb-1 font-mono text-[10px] text-accent uppercase tracking-widest">
+              Settings
+            </p>
+            <p className="font-semibold text-[15px]">Compression level</p>
           </div>
-        </CardContent>
-      </Card>
+
+          <div className="grid gap-2 sm:grid-cols-3">
+            {COMPRESSION_LEVEL_ORDER.map((level) => {
+              const option = COMPRESSION_LEVEL_OPTIONS[level]
+              const isActive = compressionLevel === level
+
+              return (
+                <button
+                  key={level}
+                  type="button"
+                  disabled={isCompressing}
+                  className={[
+                    "cursor-pointer rounded-lg border px-3 py-3 text-left transition-colors disabled:opacity-50",
+                    isActive
+                      ? "border-accent/40 bg-accent/5 text-foreground"
+                      : "border-border bg-white hover:border-border/70 hover:bg-muted/40",
+                  ].join(" ")}
+                  onClick={() => setCompressionLevel(level)}
+                >
+                  <span className="block font-semibold text-sm">
+                    {option.label}
+                  </span>
+                  <span className="mt-0.5 block whitespace-normal text-[11px] text-muted-foreground">
+                    {option.description}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          <StatusMessage
+            tone={sourceFile ? "info" : "warning"}
+            title={
+              sourceFile
+                ? `${selectedLevelOption.label} compression selected`
+                : "Choose a PDF first"
+            }
+            description={
+              sourceFile
+                ? selectedLevelOption.description
+                : "Select a PDF to enable compression."
+            }
+          />
+
+          {sourceFile ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <CompressSummaryMetric
+                label="Original size"
+                value={formatBytes(sourceFile.size)}
+              />
+              <CompressSummaryMetric
+                label="Selected level"
+                value={selectedLevelOption.label}
+              />
+            </div>
+          ) : null}
+        </div>
+      </div>
 
       <div className="flex flex-col gap-6">
         <SelectedFileList
@@ -236,16 +246,22 @@ function CompressTool({
           onRemove={onRemoveFile}
         />
 
-        <Card className="border">
-          <CardHeader className="gap-3 border-b">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                <CardTitle>Compressed output</CardTitle>
+        <div className="rounded-xl border border-border bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-border border-b px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-7 items-center justify-center rounded-lg bg-accent/8">
+                <ArrowsIn size={14} weight="duotone" className="text-accent" />
               </div>
-              <Badge variant="outline">{status.badgeLabel}</Badge>
+              <p className="font-semibold text-[15px]">Compressed output</p>
             </div>
-          </CardHeader>
-          <CardContent className="space-y-4 pt-4">
+            <Badge
+              variant="outline"
+              className="font-mono text-[10px] text-muted-foreground"
+            >
+              {status.badgeLabel}
+            </Badge>
+          </div>
+          <div className="space-y-4 p-4">
             <StatusMessage
               tone={status.tone}
               title={status.title}
@@ -256,7 +272,7 @@ function CompressTool({
 
             {currentCompressResult ? (
               <div className="space-y-4">
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <CompressSummaryMetric
                     label="Original size"
                     value={formatBytes(currentCompressResult.inputSize)}
@@ -275,22 +291,22 @@ function CompressTool({
                       currentCompressResult.sourcePageCount,
                     )}
                   />
-                  <CompressSummaryMetric
-                    label="Level"
-                    value={
-                      getCompressionLevelOption(
-                        currentCompressResult.compressionLevel,
-                      ).label
-                    }
-                  />
                 </div>
+                <CompressSummaryMetric
+                  label="Level"
+                  value={
+                    getCompressionLevelOption(
+                      currentCompressResult.compressionLevel,
+                    ).label
+                  }
+                />
 
-                <div className="space-y-1 border bg-muted/20 px-3 py-2">
-                  <p className="text-[11px] text-muted-foreground uppercase tracking-wide">
+                <div className="rounded-lg border border-border bg-muted/30 px-3 py-2.5">
+                  <p className="mb-1 font-mono text-[10px] text-muted-foreground uppercase tracking-widest">
                     File name
                   </p>
                   <p
-                    className="truncate font-medium text-xs"
+                    className="truncate font-medium font-mono text-[12px]"
                     title={currentCompressResult.fileName}
                   >
                     {currentCompressResult.fileName}
@@ -301,6 +317,7 @@ function CompressTool({
                   <Button
                     type="button"
                     size="sm"
+                    className="bg-accent text-accent-foreground shadow-[0_1px_3px_rgba(232,97,60,0.3)] hover:bg-accent/90"
                     onClick={handleDownloadCompressedPdf}
                   >
                     Download compressed PDF
@@ -326,8 +343,8 @@ function CompressTool({
                 Compress PDF
               </Button>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -335,11 +352,11 @@ function CompressTool({
 
 function CompressSummaryMetric({ label, value }: CompressSummaryMetricProps) {
   return (
-    <div className="space-y-1 border bg-muted/20 px-3 py-2">
-      <p className="text-[11px] text-muted-foreground uppercase tracking-wide">
+    <div className="rounded-lg border border-border bg-muted/30 px-3 py-2.5">
+      <p className="mb-1 font-mono text-[10px] text-muted-foreground uppercase tracking-widest">
         {label}
       </p>
-      <p className="truncate font-medium text-xs" title={value}>
+      <p className="truncate font-medium font-mono text-[13px]" title={value}>
         {value}
       </p>
     </div>
